@@ -1,9 +1,10 @@
 import { useState } from 'react'
+import GoalReminder from './GoalReminder.jsx'
 import { Icon } from './Icons.jsx'
 
 const categories = ['Fitness', 'Nutrition', 'Work', 'Personal']
 
-function Goals({ goals, setGoals }) {
+function Goals({ goals, setGoals, reminder, setReminder }) {
   const [editing, setEditing] = useState(false)
   const [text, setText] = useState('')
   const [category, setCategory] = useState(categories[0])
@@ -86,6 +87,9 @@ function Goals({ goals, setGoals }) {
       >
         {editing ? 'Done' : 'Update Goals'}
       </button>
+      {goals.length > 0 && (
+        <GoalReminder reminder={reminder} setReminder={setReminder} />
+      )}
     </section>
   )
 }

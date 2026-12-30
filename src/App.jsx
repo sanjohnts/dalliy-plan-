@@ -6,6 +6,7 @@ import InstallApp from './InstallApp.jsx'
 import Welcome from './Welcome.jsx'
 import { useGoogleAccount } from './auth.js'
 import { quoteFor } from './quotes.js'
+import { defaultReminder, useGoalReminder } from './reminder.js'
 import {
   addDays,
   countPlannedDays,
@@ -29,12 +30,17 @@ function App() {
   const today = dateKey(new Date())
   const [tasks, setTasks] = useStored('daily-plan-tasks', [])
   const [goals, setGoals] = useStored('daily-plan-goals', [])
+  const [reminder, setReminder] = useStored(
+    'daily-plan-reminder',
+    defaultReminder,
+  )
   const [dayMoods, setDayMoods] = useStored('daily-plan-moods', {})
   const [name, setName] = useStored('daily-plan-name', '')
   const [liked, setLiked] = useStored('daily-plan-liked-quotes', [])
   const [welcomedOn, setWelcomedOn] = useStored('daily-plan-welcomed', '')
 
   const account = useGoogleAccount()
+  useGoalReminder(goals, reminder, setReminder)
   const [day, setDay] = useState(today)
   const [adding, setAdding] = useState(false)
   const [showSettings, setShowSettings] = useState(false)
@@ -402,7 +408,12 @@ function App() {
           </button>
         </section>
 
-        <Goals goals={goals} setGoals={setGoals} />
+        <Goals
+          goals={goals}
+          setGoals={setGoals}
+          reminder={reminder}
+          setReminder={setReminder}
+        />
         <InstallApp />
       </div>
     </main>

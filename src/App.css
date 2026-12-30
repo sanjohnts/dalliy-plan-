@@ -520,3 +520,13 @@ select {
     margin-top: 12px;
   }
 }
+
+.reminder {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 16px;
+}

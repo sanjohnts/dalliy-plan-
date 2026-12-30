@@ -14,7 +14,10 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'] },
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        importScripts: ['notification-click.js'],
+      },
       manifest: {
         name: 'My Daily Plan',
         short_name: 'Daily Plan',
