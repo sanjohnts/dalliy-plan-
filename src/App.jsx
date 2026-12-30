@@ -1,7 +1,10 @@
 import { useRef, useState } from 'react'
 import Goals from './Goals.jsx'
+import GoogleButton from './GoogleButton.jsx'
 import { Face, Icon } from './Icons.jsx'
+import InstallApp from './InstallApp.jsx'
 import Welcome from './Welcome.jsx'
+import { useGoogleAccount } from './auth.js'
 import { quoteFor } from './quotes.js'
 import {
   addDays,
@@ -31,9 +34,10 @@ function App() {
   const [liked, setLiked] = useStored('daily-plan-liked-quotes', [])
   const [welcomedOn, setWelcomedOn] = useStored('daily-plan-welcomed', '')
 
+  const account = useGoogleAccount()
   const [day, setDay] = useState(today)
   const [adding, setAdding] = useState(false)
-  const [editingName, setEditingName] = useState(false)
+  const [showSettings, setShowSettings] = useState(false)
   const [copied, setCopied] = useState(false)
   const [text, setText] = useState('')
   const [time, setTime] = useState('')
@@ -45,11 +49,13 @@ function App() {
     return (
       <Welcome
         days={countPlannedDays(tasks, today)}
+        account={account}
         onContinue={() => setWelcomedOn(today)}
       />
     )
   }
 
+  const googleName = account.user?.displayName?.split(' ')[0]
   const week = weekOf(day)
   const list = tasksForDay(tasks, day)
   const doneCount = list.filter((task) => task.doneOn.includes(day)).length
@@ -126,22 +132,22 @@ function App() {
           <button
             type="button"
             className="icon-button"
-            aria-label="Change your name"
-            aria-expanded={editingName}
-            onClick={() => setEditingName(!editingName)}
+            aria-label="Settings"
+            aria-expanded={showSettings}
+            onClick={() => setShowSettings(!showSettings)}
           >
             <Icon name="gear" />
           </button>
         </div>
         <h1>
-          Hey, <b>{name.trim() || 'there'}!</b>
+          Hey, <b>{name.trim() || googleName || 'there'}!</b>
         </h1>
-        {editingName && (
+        {showSettings && (
           <form
             className="name-form"
             onSubmit={(e) => {
               e.preventDefault()
-              setEditingName(false)
+              setShowSettings(false)
             }}
           >
             <input
@@ -156,6 +162,29 @@ function App() {
               Done
             </button>
           </form>
+        )}
+        {showSettings && (
+          <div className="account">
+            {account.user ? (
+              <>
+                <span>
+                  Signed in as <b>{account.user.email}</b>
+                </span>
+                <button
+                  type="button"
+                  className="pill outline"
+                  onClick={account.signOut}
+                >
+                  Sign out
+                </button>
+              </>
+            ) : (
+              <GoogleButton onClick={account.signIn} />
+            )}
+            <p className="error" role="alert">
+              {account.error}
+            </p>
+          </div>
         )}
         <div className="quote-top">
           <span className="quote-mark" aria-hidden="true">
@@ -374,6 +403,7 @@ function App() {
         </section>
 
         <Goals goals={goals} setGoals={setGoals} />
+        <InstallApp />
       </div>
     </main>
   )

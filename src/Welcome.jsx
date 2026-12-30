@@ -1,4 +1,6 @@
-function Welcome({ days, onContinue }) {
+import GoogleButton from './GoogleButton.jsx'
+
+function Welcome({ days, account, onContinue }) {
   return (
     <main className="screen welcome">
       <svg
@@ -54,6 +56,10 @@ function Welcome({ days, onContinue }) {
       <button type="button" className="pill dark" onClick={onContinue}>
         Continue
       </button>
+      {!account.user && <GoogleButton onClick={account.signIn} />}
+      <p className="error" role="alert">
+        {account.error}
+      </p>
     </main>
   )
 }

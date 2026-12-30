@@ -453,3 +453,70 @@ select {
     margin-left: auto;
   }
 }
+
+/* Google account and install */
+.google {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--ink);
+  background: #fff;
+
+  &:hover {
+    background: var(--page);
+  }
+}
+
+.welcome .google {
+  margin-top: 12px;
+}
+
+.welcome .error {
+  margin: 12px 0 0;
+}
+
+.error {
+  font-size: 14px;
+  font-weight: 600;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.account {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+
+  span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .error {
+    flex-basis: 100%;
+    margin: 0;
+  }
+}
+
+.install {
+  padding: 16px;
+  background: var(--page);
+  border-radius: 20px;
+
+  div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  p {
+    margin-top: 12px;
+  }
+}
