@@ -1,0 +1,37 @@
+@import '@fontsource-variable/montserrat';
+
+:root {
+  --ink: #191919;
+  --muted: #625d50;
+  --yellow: #f2c738;
+  --cream: #fffdf3;
+  --page: #fbf2d2;
+  --line: #e9e4d3;
+
+  font: 15px/1.5 'Montserrat Variable', system-ui, sans-serif;
+  color-scheme: light;
+  color: var(--ink);
+  background: var(--page);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+}
+
+h1,
+h2,
+h3,
+p,
+ul {
+  margin: 0;
+  padding: 0;
+}
+
+ul {
+  list-style: none;
+}
+
+b {
+  font-weight: 700;
+}

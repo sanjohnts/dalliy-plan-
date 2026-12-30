@@ -1,0 +1,93 @@
+import { useState } from 'react'
+import { Icon } from './Icons.jsx'
+
+const categories = ['Fitness', 'Nutrition', 'Work', 'Personal']
+
+function Goals({ goals, setGoals }) {
+  const [editing, setEditing] = useState(false)
+  const [text, setText] = useState('')
+  const [category, setCategory] = useState(categories[0])
+
+  function addGoal(event) {
+    event.preventDefault()
+    if (!text.trim()) return
+    const goal = { id: crypto.randomUUID(), text: text.trim(), category }
+    setGoals((all) => [...all, goal])
+    setText('')
+  }
+
+  return (
+    <section>
+      <h2>
+        My <b>Goals</b>
+      </h2>
+      {goals.length === 0 && !editing && (
+        <p className="empty">No goals yet. What are you working towards?</p>
+      )}
+      {categories.map((name) => {
+        const group = goals.filter((goal) => goal.category === name)
+        if (group.length === 0) return null
+        return (
+          <div key={name}>
+            <h3>{name}</h3>
+            <ul>
+              {group.map((goal) => (
+                <li key={goal.id}>
+                  <span className="goal-icon">
+                    <Icon name={name} />
+                  </span>
+                  <span className="text">{goal.text}</span>
+                  {editing && (
+                    <button
+                      type="button"
+                      className="trash solid"
+                      aria-label={`Delete ${goal.text}`}
+                      onClick={() =>
+                        setGoals((all) => all.filter((g) => g.id !== goal.id))
+                      }
+                    >
+                      <Icon name="trash" />
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
+      })}
+      {editing && (
+        <form className="add-form" onSubmit={addGoal}>
+          <input
+            className="wide"
+            aria-label="New goal"
+            placeholder="Add a goal"
+            autoFocus
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+          />
+          <select
+            aria-label="Category"
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+          >
+            {categories.map((name) => (
+              <option key={name}>{name}</option>
+            ))}
+          </select>
+          <button type="submit" className="pill dark">
+            Add
+          </button>
+        </form>
+      )}
+      <button
+        type="button"
+        className="pill outline center"
+        onClick={() => setEditing(!editing)}
+      >
+        {editing ? 'Done' : 'Update Goals'}
+      </button>
+    </section>
+  )
+}
+
+export default Goals
