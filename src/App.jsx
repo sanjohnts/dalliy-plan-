@@ -1,6 +1,5 @@
 import { useRef, useState } from 'react'
 import Goals from './Goals.jsx'
-import GoogleButton from './GoogleButton.jsx'
 import { Face, Icon } from './Icons.jsx'
 import InstallApp from './InstallApp.jsx'
 import Welcome from './Welcome.jsx'
@@ -24,6 +23,8 @@ function format(day, options) {
   return parseDay(day).toLocaleDateString('en-GB', options)
 }
 
+const noGoals = []
+
 const longDate = { day: 'numeric', month: 'long', year: 'numeric' }
 
 function App() {
@@ -40,7 +41,7 @@ function App() {
   const [welcomedOn, setWelcomedOn] = useStored('daily-plan-welcomed', '')
 
   const account = useGoogleAccount()
-  useGoalReminder(goals, reminder, setReminder)
+  useGoalReminder(account.user ? goals : noGoals, reminder, setReminder)
   const [day, setDay] = useState(today)
   const [adding, setAdding] = useState(false)
   const [showSettings, setShowSettings] = useState(false)
@@ -51,17 +52,33 @@ function App() {
   const taskInput = useRef(null)
   const datePicker = useRef(null)
 
+  if (!account.ready) return <main className="screen" aria-busy="true" />
+
+  if (!account.user) {
+    return (
+      <Welcome
+        number={parseDay(today).getDate()}
+        error={account.error}
+        onSignIn={async () => {
+          if (await account.signIn()) {
+            setShowSettings(false)
+            setWelcomedOn(today)
+          }
+        }}
+      />
+    )
+  }
+
   if (welcomedOn !== today) {
     return (
       <Welcome
-        days={countPlannedDays(tasks, today)}
-        account={account}
+        number={countPlannedDays(tasks, today)}
         onContinue={() => setWelcomedOn(today)}
       />
     )
   }
 
-  const googleName = account.user?.displayName?.split(' ')[0]
+  const googleName = account.user.displayName?.split(' ')[0]
   const week = weekOf(day)
   const list = tasksForDay(tasks, day)
   const doneCount = list.filter((task) => task.doneOn.includes(day)).length
@@ -171,22 +188,16 @@ function App() {
         )}
         {showSettings && (
           <div className="account">
-            {account.user ? (
-              <>
-                <span>
-                  Signed in as <b>{account.user.email}</b>
-                </span>
-                <button
-                  type="button"
-                  className="pill outline"
-                  onClick={account.signOut}
-                >
-                  Sign out
-                </button>
-              </>
-            ) : (
-              <GoogleButton onClick={account.signIn} />
-            )}
+            <span>
+              Signed in as <b>{account.user.email}</b>
+            </span>
+            <button
+              type="button"
+              className="pill outline"
+              onClick={account.signOut}
+            >
+              Sign out
+            </button>
             <p className="error" role="alert">
               {account.error}
             </p>

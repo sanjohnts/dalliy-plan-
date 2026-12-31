@@ -1,6 +1,7 @@
 import GoogleButton from './GoogleButton.jsx'
 
-function Welcome({ days, account, onContinue }) {
+// Asks for sign-in when `onSignIn` is given; otherwise shows the day count.
+function Welcome({ number, error, onSignIn, onContinue }) {
   return (
     <main className="screen welcome">
       <svg
@@ -43,23 +44,32 @@ function Welcome({ days, account, onContinue }) {
           fontSize="76"
           fontWeight="800"
         >
-          {days}
+          {number}
         </text>
         <path d="M154 60l-6-8M183 52l-2-10M212 50l1-10M241 55l5-9M44 34l-6-8M52 28l-4-6M145 14v12M139 20h12M264 226v10M259 231h10M250 20l8 8M258 20l-8 8M22 78l8 8M30 78l-8 8M124 98v10M119 103h10" />
       </svg>
-      <h1>{days === 1 ? 'Day planned' : 'Days planned'}</h1>
-      <p>
-        {days === 0
-          ? 'Every plan starts somewhere. Add your first task today.'
-          : 'That’s a great start. Check out more to achieve your goals.'}
-      </p>
-      <button type="button" className="pill dark" onClick={onContinue}>
-        Continue
-      </button>
-      {!account.user && <GoogleButton onClick={account.signIn} />}
-      <p className="error" role="alert">
-        {account.error}
-      </p>
+      {onSignIn ? (
+        <>
+          <h1>My Daily Plan</h1>
+          <p>Sign in to plan your day, your week and your goals.</p>
+          <GoogleButton onClick={onSignIn} />
+          <p className="error" role="alert">
+            {error}
+          </p>
+        </>
+      ) : (
+        <>
+          <h1>{number === 1 ? 'Day planned' : 'Days planned'}</h1>
+          <p>
+            {number === 0
+              ? 'Every plan starts somewhere. Add your first task today.'
+              : 'That’s a great start. Check out more to achieve your goals.'}
+          </p>
+          <button type="button" className="pill dark" onClick={onContinue}>
+            Continue
+          </button>
+        </>
+      )}
     </main>
   )
 }

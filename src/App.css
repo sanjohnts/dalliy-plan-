@@ -468,10 +468,6 @@ select {
   }
 }
 
-.welcome .google {
-  margin-top: 12px;
-}
-
 .welcome .error {
   margin: 12px 0 0;
 }

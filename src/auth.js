@@ -34,6 +34,8 @@ const messages = {
 export function useGoogleAccount() {
   const [user, setUser] = useState(null)
   const [error, setError] = useState('')
+  // False until Firebase has said whether someone is already signed in.
+  const [ready, setReady] = useState(!isConfigured)
 
   useEffect(() => {
     if (!isConfigured) return
@@ -41,10 +43,15 @@ export function useGoogleAccount() {
     let stop
     loadAuth()
       .then(({ sdk, auth }) => {
-        if (active) stop = sdk.onAuthStateChanged(auth, setUser)
+        if (!active) return
+        stop = sdk.onAuthStateChanged(auth, (current) => {
+          setUser(current)
+          setReady(true)
+        })
       })
       .catch(() => {
-        // Offline at startup: the app still works, and signing in retries.
+        // Firebase could not load. Show the sign-in screen; its button retries.
+        if (active) setReady(true)
       })
     return () => {
       active = false
@@ -52,11 +59,12 @@ export function useGoogleAccount() {
     }
   }, [])
 
+  // Resolves to true once the user is signed in.
   async function signIn() {
     setError('')
     if (!isConfigured) {
       setError('Google sign-in is not set up yet. Fill in firebaseConfig.js.')
-      return
+      return false
     }
     try {
       const { sdk, auth } = await loadAuth()
@@ -65,8 +73,10 @@ export function useGoogleAccount() {
         new sdk.GoogleAuthProvider(),
       )
       setUser(result.user)
+      return true
     } catch (e) {
       setError(messages[e.code] ?? 'Google sign-in failed. Please try again.')
+      return false
     }
   }
 
@@ -81,5 +91,5 @@ export function useGoogleAccount() {
     }
   }
 
-  return { user, error, signIn, signOut }
+  return { user, ready, error, signIn, signOut }
 }
