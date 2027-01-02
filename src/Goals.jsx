@@ -17,11 +17,26 @@ function Goals({ goals, setGoals, reminder, setReminder }) {
     setText('')
   }
 
+  function toggleGoal(id) {
+    setGoals((all) =>
+      all.map((goal) =>
+        goal.id === id ? { ...goal, achieved: !goal.achieved } : goal,
+      ),
+    )
+  }
+
+  const achievedCount = goals.filter((goal) => goal.achieved).length
+
   return (
     <section>
       <h2>
         My <b>Goals</b>
       </h2>
+      {goals.length > 0 && (
+        <p role="status">
+          {achievedCount} of {goals.length} achieved
+        </p>
+      )}
       {goals.length === 0 && !editing && (
         <p className="empty">No goals yet. What are you working towards?</p>
       )}
@@ -33,11 +48,18 @@ function Goals({ goals, setGoals, reminder, setReminder }) {
             <h3>{name}</h3>
             <ul>
               {group.map((goal) => (
-                <li key={goal.id}>
-                  <span className="goal-icon">
-                    <Icon name={name} />
-                  </span>
-                  <span className="text">{goal.text}</span>
+                <li key={goal.id} className={goal.achieved ? 'done' : undefined}>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={Boolean(goal.achieved)}
+                      onChange={() => toggleGoal(goal.id)}
+                    />
+                    <span className="goal-icon">
+                      <Icon name={name} />
+                    </span>
+                    <span className="text">{goal.text}</span>
+                  </label>
                   {editing && (
                     <button
                       type="button"

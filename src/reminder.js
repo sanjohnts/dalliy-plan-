@@ -46,7 +46,8 @@ async function notify(goals) {
 // closed at the chosen time, it shows when the app is next opened that day.
 export function useGoalReminder(goals, reminder, setReminder) {
   useEffect(() => {
-    if (!reminder.on || goals.length === 0) return
+    const remaining = goals.filter((goal) => !goal.achieved)
+    if (!reminder.on || remaining.length === 0) return
 
     function check() {
       const now = new Date()
@@ -60,7 +61,7 @@ export function useGoalReminder(goals, reminder, setReminder) {
         return
       }
       setReminder({ ...reminder, lastShown: today })
-      notify(goals).catch((error) =>
+      notify(remaining).catch((error) =>
         console.error('Could not show the goals reminder', error),
       )
     }
